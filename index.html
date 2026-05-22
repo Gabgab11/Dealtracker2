@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deal Tracker</title>
+
+<style>
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial;
+  background:linear-gradient(135deg,#8ed8ff,#dff6ff,#bdeaff);
+  display:flex;
+  justify-content:center;
+  padding:20px;
+}
+
+.app{
+  width:100%;
+  max-width:430px;
+}
+
+/* PHONE STYLE CONTAINER */
+.container{
+  background:white;
+  border-radius:24px;
+  padding:20px;
+  box-shadow:0 20px 50px rgba(0,0,0,.15);
+  position:relative;
+}
+
+.hidden{
+  display:none;
+}
+
+h1{
+  margin-top:10px;
+  font-size:28px;
+}
+
+.subtitle{
+  color:#666;
+  margin-bottom:25px;
+}
+
+/* INPUTS */
+input,select{
+  width:100%;
+  padding:14px;
+  margin-top:8px;
+  margin-bottom:16px;
+  border-radius:14px;
+  border:1px solid #ddd;
+  font-size:15px;
+}
+
+/* BUTTON */
+button{
+  width:100%;
+  border:none;
+  padding:15px;
+  border-radius:14px;
+  cursor:pointer;
+  font-size:15px;
+  font-weight:700;
+}
+
+/* PRIMARY BUTTON */
+.primary{
+  background:linear-gradient(90deg,#009dff,#00c6ff);
+  color:white;
+}
+
+/* CARDS */
+.card{
+  margin-top:20px;
+  background:#f4fbff;
+  border-radius:18px;
+  padding:18px;
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-bottom:20px;
+}
+
+.grid div{
+  padding:18px;
+  border-radius:14px;
+  text-align:center;
+  font-weight:700;
+  box-shadow:0 4px 10px rgba(0,0,0,.08);
+}
+
+/* BACK BUTTON */
+.backBtn{
+  position:absolute;
+  top:15px;
+  left:15px;
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  background:white;
+  border:1px solid #ddd;
+  font-size:18px;
+}
+
+/* STATUS */
+.success{
+  background:#d4edda;
+  color:#155724;
+  padding:12px;
+  border-radius:12px;
+  margin-top:15px;
+}
+
+.error{
+  background:#f8d7da;
+  color:#721c24;
+  padding:12px;
+  border-radius:12px;
+  margin-top:15px;
+}
+
+.pending{
+  background:#fff3cd;
+  color:#856404;
+  padding:12px;
+  border-radius:12px;
+  margin-top:15px;
+}
+
+.total{
+  font-size:24px;
+  font-weight:800;
+  margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- LOGIN -->
+<div class="container" id="loginPage">
+
+<h1>Deal Tracker</h1>
+<p class="subtitle">Workflow & Commission Management</p>
+
+<label>Email</label>
+<input type="email" placeholder="agent@company.com">
+
+<label>Password</label>
+<input type="password" placeholder="password">
+
+<label>Select Role</label>
+<select id="role">
+<option value="opener">Opener</option>
+<option value="closer">Closer</option>
+<option value="ceo">CEO/Admin</option>
+</select>
+
+<button class="primary" onclick="login()">Login</button>
+
+</div>
+
+<!-- OPENER -->
+<div class="container hidden" id="openerPage">
+
+<button class="backBtn" onclick="goBack()">←</button>
+
+<h1>Opener Portal</h1>
+
+<div class="card">
+
+<label>Opener Name</label>
+<input id="openerName">
+
+<label>Transfer Type</label>
+
+<div class="grid">
+
+<div style="background:#6bd62d;">Sales</div>
+
+<div style="background:#ff5757;color:white;">
+Tax 10K+
+</div>
+
+<div style="background:#ffb347;">
+Tax Below 10K
+</div>
+
+<div style="background:#f4ea2a;">
+Student Loan
+</div>
+
+</div>
+
+<label>Client Phone</label>
+<input>
+
+<button class="primary" onclick="submitTransfer()">
+Submit Transfer
+</button>
+
+<div id="transferMsg" class="pending hidden">
+Transfer submitted successfully
+</div>
+
+</div>
+
+<div class="card">
+Total Commission
+<div class="total">$25</div>
+</div>
+
+</div>
+
+<!-- CLOSER -->
+<div class="container hidden" id="closerPage">
+
+<button class="backBtn" onclick="goBack()">←</button>
+
+<h1>Closer Portal</h1>
+
+<div class="card">
+
+<label>Closer Name</label>
+<input id="closerName">
+
+<label>Client Name</label>
+<input id="clientName">
+
+<label>Debt Amount</label>
+<input type="number" id="debtAmount" onkeyup="calcCommission()">
+
+<label>Commission</label>
+<input id="commission" readonly>
+
+<button class="primary" onclick="submitDeal()">
+Submit Deal
+</button>
+
+<div id="dealMsg" class="pending hidden">
+Deal sent to CEO
+</div>
+
+</div>
+
+<div class="card">
+Total Earnings
+<div class="total">$100</div>
+</div>
+
+</div>
+
+<!-- CEO -->
+<div class="container hidden" id="ceoPage">
+
+<button class="backBtn" onclick="goBack()">←</button>
+
+<h1>CEO Dashboard</h1>
+
+<div class="card">
+
+<p><b>Closer:</b> <span id="ceoCloser">John</span></p>
+
+<p><b>Client:</b> <span id="ceoClient">Michael</span></p>
+
+<p><b>Debt:</b> $<span id="ceoDebt">5000</span></p>
+
+<label>Edit Commission</label>
+<input id="ceoCommission" value="100">
+
+<button onclick="approveDeal()"
+style="background:green;color:white;">
+Approve
+</button>
+
+<button onclick="declineDeal()"
+style="background:red;color:white;margin-top:10px;">
+Decline
+</button>
+
+<div id="approvalMsg"></div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+/* LOGIN */
+function login(){
+
+const role =
+document.getElementById("role").value;
+
+document
+.getElementById("loginPage")
+.classList.add("hidden");
+
+if(role==="opener"){
+document
+.getElementById("openerPage")
+.classList.remove("hidden");
+}
+
+if(role==="closer"){
+document
+.getElementById("closerPage")
+.classList.remove("hidden");
+}
+
+if(role==="ceo"){
+document
+.getElementById("ceoPage")
+.classList.remove("hidden");
+}
+
+}
+
+/* BACK */
+function goBack(){
+
+document
+.getElementById("openerPage")
+.classList.add("hidden");
+
+document
+.getElementById("closerPage")
+.classList.add("hidden");
+
+document
+.getElementById("ceoPage")
+.classList.add("hidden");
+
+document
+.getElementById("loginPage")
+.classList.remove("hidden");
+
+}
+
+/* COMMISSION */
+function calcCommission(){
+
+const amount =
+parseInt(
+document.getElementById("debtAmount").value
+) || 0;
+
+let commission = 0;
+
+if(amount >=150 && amount <200){
+commission = 10;
+}
+else if(amount <300){
+commission = 25;
+}
+else if(amount <400){
+commission = 50;
+}
+else{
+commission = 100;
+}
+
+document
+.getElementById("commission")
+.value = commission;
+
+}
+
+/* TRANSFER */
+function submitTransfer(){
+
+document
+.getElementById("transferMsg")
+.classList.remove("hidden");
+
+}
+
+/* DEAL */
+function submitDeal(){
+
+document
+.getElementById("dealMsg")
+.classList.remove("hidden");
+
+document
+.getElementById("ceoCloser")
+.innerText =
+document.getElementById("closerName").value;
+
+document
+.getElementById("ceoClient")
+.innerText =
+document.getElementById("clientName").value;
+
+document
+.getElementById("ceoDebt")
+.innerText =
+document.getElementById("debtAmount").value;
+
+document
+.getElementById("ceoCommission")
+.value =
+document.getElementById("commission").value;
+
+}
+
+/* CEO */
+function approveDeal(){
+
+const box =
+document.getElementById("approvalMsg");
+
+box.className = "success";
+
+box.innerHTML =
+"DEAL APPROVED SUCCESSFULLY";
+
+}
+
+function declineDeal(){
+
+const box =
+document.getElementById("approvalMsg");
+
+box.className = "error";
+
+box.innerHTML =
+"DEAL DECLINED";
+
+}
+
+</script>
+
+</body>
+</html>
